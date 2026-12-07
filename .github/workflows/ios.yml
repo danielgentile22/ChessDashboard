@@ -1,0 +1,45 @@
+name: iOS
+
+# Runs on the self-hosted Mac Studio runner. The repo is public, so this workflow never
+# triggers on pull_request: a fork's code must never run on that machine. Only pushes to
+# main that touch the client or its contract, and manual runs.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "ios/**"
+      - "openapi/**"
+      - "payloads/**"
+      - "api/**"
+      - "scripts/check.sh"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS (package tests + simulator)
+    runs-on: [self-hosted, macOS, xcode]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # The runner service's PATH may not include Homebrew (xcodegen).
+      - name: Put Homebrew on PATH
+        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
+
+      - name: scripts/check.sh --part ios
+        run: scripts/check.sh --part ios
+
+      - name: Upload the build logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-build-logs
+          path: |
+            build/*.log
+            ios/build/*.log
+          if-no-files-found: ignore
