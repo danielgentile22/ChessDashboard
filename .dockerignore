@@ -21,3 +21,7 @@ tests
 # ...but keep the anonymized demo seed — DEMO_MODE=1 boots from it in the image.
 # Must stay last: last-matching pattern wins, so this re-includes it after **/*.pgn.
 !tests/data/demo-games.pgn
+
+# The iOS client and local build output never ship in the server image.
+ios
+build
