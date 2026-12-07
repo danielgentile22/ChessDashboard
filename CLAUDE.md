@@ -124,7 +124,11 @@ tests pass:
 never build your own venv or call pip.
 
 ```bash
-make check         # lint + typecheck + test: run before every commit
+scripts/check.sh   # every check, full tier (python, docker, ios): run before every push; equals CI
+scripts/check.sh --fast            # quick tier: ruff + mypy + pytest without coverage
+scripts/check.sh --part python     # one part: python | docker | ios (repeatable)
+make check         # same as scripts/check.sh
+make deploy        # the only way to deploy: clean tree at origin/main, full check, image labeled by commit
 make install-dev   # venv + runtime + dev deps (pytest, ruff, mypy)
 make test          # pytest with coverage  (1000+ tests; keep them green)
 make lint          # ruff check, read-only (`make fix` auto-fixes)
@@ -145,12 +149,14 @@ iOS: `make kit-test` (package tests on the Mac), `make ios-test` (simulator),
 
 `.env` holds the Lichess token and USCF member ID for local runs.
 
-CI (`.github/workflows/ci.yml`): **make check equals CI.** Its lint, test and
-typecheck jobs each call the same make target, so a green `make check` is a
-green Python CI. CI also builds the Docker image and boots it in demo mode
-(`make docker`, then `/health`), and on `ios/**`, `openapi/**`, `payloads/**`
-or `api/**` changes runs the iOS job (`swift test` plus the simulator tests;
-its Xcode lags the Studio's, see `ios/CLAUDE.md`).
+CI: **`scripts/check.sh` equals CI.** `ci.yml` runs `--part python` and
+`--part docker` on GitHub's Ubuntu runners; `ios.yml` runs `--part ios` on the
+self-hosted Mac Studio runner, only on pushes to main touching `ios/**`,
+`openapi/**`, `payloads/**` or `api/**`, and on manual runs (never on pull
+requests: the repo is public).
+
+**Pre-push hook:** `.githooks/pre-push` runs `scripts/check.sh --fast` (turned on
+by `make install-dev`). Never bypass it with `--no-verify`; fix what it reports.
 
 ## House rules
 

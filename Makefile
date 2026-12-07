@@ -12,7 +12,7 @@ STUDY     ?= abcdWXYZ
 SCREEN    ?= overview
 OUT       ?= ios/build/shot-$(SCREEN).png
 
-.PHONY: help install install-dev run demo check test lint fix typecheck clean docker docker-up \
+.PHONY: help install install-dev run demo check check-fast deploy test test-fast lint fix typecheck clean docker docker-up \
 	ios-codegen ios-generate ios-build ios-build-release ios-test kit-test ios-testflight ios-shot
 
 # iOS (ios/). `xcrun simctl list devices available` lists simulator names.
@@ -36,13 +36,21 @@ $(VENV)/.installed: $(VENV)/pyvenv.cfg requirements.txt
 
 $(VENV)/.installed-dev: $(VENV)/pyvenv.cfg requirements.txt requirements-dev.txt
 	uv pip install --quiet --python $(PYTHON) -r requirements-dev.txt
+	git config core.hooksPath .githooks
 	touch $@
 
 install: $(VENV)/.installed  ## Install runtime dependencies
 
 install-dev: $(VENV)/.installed-dev  ## Install runtime + dev dependencies
 
-check: lint typecheck test  ## Everything CI's lint, typecheck and test jobs run
+check:         ## Every check, full tier (scripts/check.sh: python, docker, ios), as CI runs it
+	scripts/check.sh
+
+check-fast:    ## The quick tier the pre-push hook runs: ruff, mypy, pytest without coverage
+	scripts/check.sh --fast
+
+deploy:        ## Deploy to Fly: clean tree at origin/main, full python + docker check, image labeled by commit
+	scripts/deploy.sh
 
 run: install   ## Start the dashboard locally
 	$(PYTHON) app.py --study $(STUDY)
@@ -53,8 +61,11 @@ demo: install  ## Start the dashboard from the committed PGN cache
 run-debug: install  ## Start with hot-reload debug mode
 	$(PYTHON) app.py --study $(STUDY) --debug
 
-test: install-dev  ## Run the test suite
+test: install-dev  ## Run the test suite with the coverage floor
 	$(PYTEST) tests/ --cov --cov-report=term-missing --cov-fail-under=92
+
+test-fast: install-dev  ## Run the test suite without coverage, stopping at the first failure
+	$(PYTEST) tests/ -q -x -p no:cacheprovider
 
 lint: install-dev  ## Lint with ruff (check-only, mirrors CI)
 	$(RUFF) check .

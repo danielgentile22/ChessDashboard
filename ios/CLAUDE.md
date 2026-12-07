@@ -155,8 +155,8 @@ picks which). It drives the Debug-only launch arguments in
 to tap around from there. Never write your own launch patch: add a case.
 
 Signing and TestFlight: `make ios-testflight` (see the README's iOS section).
-CI runs `swift test` and the simulator tests in a macOS job when `ios/**`,
-`openapi/**`, `payloads/**` or `api/**` change. **CI's Xcode lags the
-Studio's** (`latest-stable` on GitHub's `macos-26` runner, 26.x, while the
-Studio runs 27.x), so code that builds here can crash CI's compiler: watch
-the iOS job after every iOS push, before shipping a TestFlight build.
+CI runs `scripts/check.sh --part ios` (`.github/workflows/ios.yml`) on the
+self-hosted Mac Studio runner, the same machine and Xcode as local work, on
+pushes to main that touch `ios/**`, `openapi/**`, `payloads/**` or `api/**`
+(never on pull requests: the repo is public). Run the iOS part locally before
+pushing rather than debugging through CI.

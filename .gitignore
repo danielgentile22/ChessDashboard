@@ -67,3 +67,6 @@ htmlcov/
 # Claude Code runtime artifacts
 .claude/
 .playwright-mcp/
+
+# uv run writes a lockfile; the Makefile installs from requirements*.txt instead.
+uv.lock

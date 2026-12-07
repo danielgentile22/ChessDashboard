@@ -173,11 +173,22 @@ The plain-English AI game summaries follow the same contract (`analysis_cache.js
 
 ## Developer Workflow
 
-All common tasks are wrapped in the `Makefile`:
+Every check runs through one entry point, `scripts/check.sh`, which CI also runs (one job per part):
+
+```bash
+scripts/check.sh                        # full tier: python, docker and ios parts
+scripts/check.sh --fast                 # quick tier: ruff, mypy, pytest without coverage
+scripts/check.sh --part python          # one part (python, docker or ios); repeat for several
+```
+
+It ends with one PASS or FAIL line and exits non-zero on failure. A committed pre-push hook (`.githooks/pre-push`, turned on by `make install-dev` through `git config core.hooksPath .githooks`) runs the quick tier before every push.
+
+The other common tasks are wrapped in the `Makefile`:
 
 ```bash
 make help           # list all targets
-make check          # lint + typecheck + test: the same steps as CI
+make check          # scripts/check.sh, the full tier (make check-fast: the quick tier)
+make deploy         # deploy to Fly behind the check (see Deployment on Fly.io)
 make install-dev    # install runtime + dev deps (pytest, ruff, mypy)
 make test           # run pytest with coverage report
 make lint           # run ruff (check only, like CI)
@@ -208,8 +219,10 @@ The included `fly.toml` deploys the dashboard to [Fly.io](https://fly.io) as a s
 
 ```bash
 fly launch --copy-config   # first time: creates the app and the volume
-fly deploy                 # every time after
+make deploy                # every time after
 ```
+
+`make deploy` (`scripts/deploy.sh`) refuses when the working tree has changes or HEAD is not `origin/main`, then runs the full python and docker check and refuses if it fails. Only then does it run `fly deploy --image-label <short commit>`, so every Fly release maps to a commit (`fly releases --image` shows it).
 
 Points worth knowing:
 
@@ -350,7 +363,8 @@ chess-dashboard/
 ├── fly.toml                 # Fly.io deployment configuration (machine, volume, health check)
 └── .github/
     └── workflows/
-        └── ci.yml           # GitHub Actions: lint, then tests, typecheck, Docker smoke test
+        ├── ci.yml           # GitHub Actions: scripts/check.sh --part python, --part docker
+        └── ios.yml          # scripts/check.sh --part ios on the self-hosted Mac (pushes to main only)
 ```
 
 ### Key design decisions

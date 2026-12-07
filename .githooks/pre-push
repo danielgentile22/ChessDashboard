@@ -1,0 +1,7 @@
+#!/bin/bash
+# Runs the quick tier of the one check before anything leaves this machine, so a broken
+# commit is caught here rather than by a red CI run. Activated with
+#   git config core.hooksPath .githooks   (make install-dev does it)
+# Don't bypass it with --no-verify; fix what it reports.
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" --fast
