@@ -99,8 +99,8 @@ ios-build-release: ios-generate  ## Release build for any simulator (no signing)
 	set -o pipefail; xcodebuild build $(IOS_FLAGS) -configuration Release \
 		-destination 'generic/platform=iOS Simulator' | tail -5
 
-ios-test: ios-generate  ## The ChessDashboardKit tests on a simulator (SIM_NAME=...)
-	set -o pipefail; xcodebuild test $(IOS_FLAGS) -destination '$(SIM)' | tail -20
+ios-test:      ## The iOS check: the shared check stage on the simulator ios/ios.conf pins (IOS_SIM=label: own copy)
+	scripts/check.sh --part ios
 
 kit-test:      ## The ChessDashboardKit tests on the Mac, in seconds (swift test)
 	cd ios/ChessDashboardKit && swift test
@@ -108,5 +108,5 @@ kit-test:      ## The ChessDashboardKit tests on the Mac, in seconds (swift test
 ios-shot:      ## Screenshot one screen on a simulator from fixtures (SCREEN=overview OUT=shot.png)
 	ios/scripts/shot.sh $(SCREEN) $(OUT)
 
-ios-testflight:  ## Archive, sign and upload a TestFlight build (ios/testflight.sh; reads .env)
-	ios/testflight.sh
+ios-testflight:  ## Ship a TestFlight build with the shared ship.sh (ios/testflight.sh; --dry-run via ARGS)
+	ios/testflight.sh $(ARGS)

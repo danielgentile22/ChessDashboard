@@ -2,9 +2,9 @@
 #
 #   make ios-generate   # xcodegen generate
 #   make ios-build      # Debug build for a simulator
-#   make ios-test       # the ChessDashboardKit tests, on a simulator
+#   make ios-test       # the ChessDashboardKit tests on a simulator (shared check stage, ios.conf)
 #   make kit-test       # the same tests on the Mac, in seconds (swift test)
-#   make ios-testflight # archive, sign and upload a TestFlight build (testflight.sh)
+#   make ios-testflight # ship a TestFlight build (testflight.sh, the shared ship.sh)
 name: ChessDashboard
 
 options:

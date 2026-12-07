@@ -11,8 +11,8 @@
 # Parts, full tier:
 #   python  ruff, mypy, the pytest suite with the 92% coverage floor (the Makefile targets)
 #   docker  build the image, boot it in demo mode, wait for GET /health
-#   ios     the ChessDashboardKit package tests (swift test) and the app's tests on a simulator
-# With --fast, `--part ios` runs the package tests only.
+#   ios     the shared iOS check stage (ios/ios.conf): the scheme's tests on a pinned simulator
+# With --fast, `--part ios` passes --fast to the shared stage (it skips UI test targets).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -55,6 +55,8 @@ finish() {
 trap finish EXIT
 
 mkdir -p build
+fast_flag=
+[ "$tier" = fast ] && fast_flag=--fast
 
 check_python() {
   if [ "$tier" = fast ]; then
@@ -92,13 +94,14 @@ check_docker() {
 
 check_ios() {
   command -v xcodebuild >/dev/null || { echo "error: the ios part needs Xcode (xcodebuild)" >&2; return 1; }
-  step="ios: package tests (swift test)"
+  # The shared iOS check stage (~/Projects/skills/scripts/ios/ADOPTION.md), set up by
+  # ios/ios.conf: preflight, xcodegen, then the scheme's tests (the ChessDashboardKit suite) on
+  # the pinned simulator. IOS_SIM gives a run its own simulator copy; the CI runner sets it.
+  local shared=$HOME/Projects/skills/scripts/ios/check.sh
+  [ -x "$shared" ] || { echo "error: the shared iOS check is missing: $shared (clone ~/Projects/skills)" >&2; return 1; }
+  step="ios: shared check stage${fast_flag:+ (--fast)}"
   echo "== $step"
-  make --no-print-directory kit-test
-  [ "$tier" = fast ] && return 0
-  step="ios: app tests on a simulator"
-  echo "== $step"
-  make --no-print-directory ios-test
+  (cd ios && "$shared" ${fast_flag:+"$fast_flag"})
 }
 
 for part in "${parts[@]}"; do

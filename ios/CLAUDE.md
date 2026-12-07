@@ -23,7 +23,8 @@ are generated and gitignored.
 | `scripts/gen_api_types.py` | Swift types from `openapi/v1.json` (checked in as `API/APITypes.generated.swift`). |
 | `scripts/gen_theme.py` | Swift color tokens from `styles.THEME` (checked in as `Theme/ThemeTokens.generated.swift`). |
 | `../icon.svg` | Source of `ChessDashboard/Assets.xcassets/AppIcon.appiconset/AppIcon.png`: render it square and opaque at 1024 px (the App Store refuses an alpha channel; iOS rounds the corners). |
-| `testflight.sh`, `ExportOptions.plist` | Archive, sign (manual: the distribution certificate in `tvhome-signing.keychain-db`, profile "Chess Dashboard App Store"), export, and upload to TestFlight; `--no-upload` stops at the `.ipa`. Reads the repo-root `.env` (`ENV_FILE` overrides, e.g. from a worktree). |
+| `ios.conf` | Settings for the shared iOS tooling (`~/Projects/skills/scripts/ios/ADOPTION.md`): the ship's gate, scheme and ExportOptions, and the check's simulator pin (iPhone 17, iOS 27.2). |
+| `testflight.sh`, `ExportOptions.plist` | A thin wrapper over the shared `ship.sh`: clean pushed main, check gate, archive (build number = UTC time), sign (manual: the distribution certificate in `tvhome-signing.keychain-db`, profile "Chess Dashboard App Store"), export, upload, ledger, tag. `--dry-run` verifies without building, `--no-upload` stops at the export. Credentials come from `~/.appstoreconnect/`, never a repo `.env`. Upload only when Daniel asks. |
 
 Inside `ChessDashboardKit/Sources/ChessDashboardKit/`:
 
@@ -138,7 +139,8 @@ One screen = one view model in the kit + one view in the app.
 
 ```bash
 make kit-test            # swift test, on the Mac (seconds)
-make ios-test            # same suite on a simulator (SIM_NAME="iPhone 17" by default)
+make ios-test            # same suite on a simulator: scripts/check.sh --part ios, the shared stage
+                         # (IOS_SIM=<label> for a copy of your own; never erase others' simulators)
 make ios-build           # Debug build for a simulator
 make ios-build-release   # Release build, generic simulator, no signing
 make ios-codegen         # regenerate API types + theme after a spec/THEME change

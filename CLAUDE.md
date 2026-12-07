@@ -144,7 +144,7 @@ response and compare it with `openapi/fixtures/*.json`, failing on any drift.
 After a deliberate payload change, re-record with
 `RECORD_FIXTURES=1 .venv/bin/pytest tests/test_api_*.py` and commit the fixtures.
 
-iOS: `make kit-test` (package tests on the Mac), `make ios-test` (simulator),
+iOS: `make kit-test` (package tests on the Mac), `make ios-test` (simulator, via the shared stage; `IOS_SIM=<label>` for your own copy),
 `make ios-build`, `make ios-codegen` after a spec or `styles.THEME` change.
 
 `.env` holds the Lichess token and USCF member ID for local runs.
