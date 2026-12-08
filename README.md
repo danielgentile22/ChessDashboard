@@ -328,6 +328,7 @@ chess-dashboard/
 ├── docs/
 │   ├── decisions/           # Architecture decision records (the seven load-bearing decisions)
 │   ├── features.md          # The full feature tour
+│   ├── module-map.md        # What each root module owns (for agents and contributors)
 │   └── screenshots/         # README screenshots + the demo tour GIF
 ├── tests/
 │   ├── conftest.py          # Shared fixtures (sample Studies, USCF responses, UI app)
