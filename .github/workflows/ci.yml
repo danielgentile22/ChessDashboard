@@ -16,12 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # make builds the venv with uv and the Python in .python-version, as locally.
+      # make syncs .venv from uv.lock with the Python in .python-version, as
+      # locally. The uv version matches the one the Dockerfile copies in.
       - name: Set up uv
         uses: astral-sh/setup-uv@v10
         with:
+          version: "0.12.18"
           enable-cache: true
-          cache-dependency-glob: requirements*.txt
+          cache-dependency-glob: uv.lock
 
       - name: scripts/check.sh --part python
         run: scripts/check.sh --part python

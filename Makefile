@@ -24,20 +24,18 @@ IOS_FLAGS := -project $(IOS_PROJ) -scheme ChessDashboard -derivedDataPath ios/bu
 help:          ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*##' Makefile | awk 'BEGIN{FS=":.*##"}{printf "  \033[36m%-16s\033[0m %s\n",$$1,$$2}'
 
-# The venv is a file target: built once with the pinned Python, rebuilt when
-# the pin changes. The stamps reinstall only when a requirements file changes.
-$(VENV)/pyvenv.cfg: .python-version
-	rm -rf $(VENV)
-	uv venv --quiet --python "$$(cat .python-version)" $(VENV)
-
-$(VENV)/.installed: $(VENV)/pyvenv.cfg requirements.txt
-	uv pip install --quiet --python $(PYTHON) -r requirements.txt
+# uv sync builds .venv from uv.lock with the Python in .python-version, and
+# rebuilds it when the pin changes. --locked refuses a lock that has drifted
+# from pyproject.toml (run `uv lock` after editing dependencies). The stamps
+# re-sync only when the lock, pyproject.toml or the pin changes.
+$(VENV)/.installed: uv.lock pyproject.toml .python-version
+	uv sync --quiet --locked --no-dev --inexact
 	touch $@
 
-$(VENV)/.installed-dev: $(VENV)/pyvenv.cfg requirements.txt requirements-dev.txt
-	uv pip install --quiet --python $(PYTHON) -r requirements-dev.txt
+$(VENV)/.installed-dev: uv.lock pyproject.toml .python-version
+	uv sync --quiet --locked
 	git config core.hooksPath .githooks
-	touch $@
+	touch $@ $(VENV)/.installed
 
 install: $(VENV)/.installed  ## Install runtime dependencies
 

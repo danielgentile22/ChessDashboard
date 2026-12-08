@@ -16,7 +16,9 @@ dependencies = [
     "gunicorn>=21.0.0",
 ]
 
-[project.optional-dependencies]
+# Dev tools: a uv dependency group, so `uv sync` installs them by default and
+# `uv sync --no-dev` (the Docker image) leaves them out. Both resolve into uv.lock.
+[dependency-groups]
 dev = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",
@@ -28,6 +30,10 @@ dev = [
 
 [project.scripts]
 chess-dashboard = "app:main"
+
+[tool.uv]
+# An app, not a library: uv installs the locked dependencies only, never the project itself.
+package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

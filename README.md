@@ -103,10 +103,8 @@ Then open [http://localhost:8050](http://localhost:8050).
 ```bash
 git clone https://github.com/danielgentile22/ChessDashboard.git chess-dashboard
 cd chess-dashboard
-python3 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python app.py --study abcdWXYZ
+uv sync --no-dev               # .venv from uv.lock, with the Python in .python-version
+.venv/bin/python app.py --study abcdWXYZ
 ```
 
 ### CLI options
@@ -182,6 +180,8 @@ scripts/check.sh --part python          # one part (python, docker or ios); repe
 ```
 
 It ends with one PASS or FAIL line and exits non-zero on failure. A committed pre-push hook (`.githooks/pre-push`, turned on by `make install-dev` through `git config core.hooksPath .githooks`) runs the quick tier before every push.
+
+Dependencies live in `pyproject.toml` (runtime under `[project]`, dev tools in the `dev` dependency group) and are locked in `uv.lock`. The Makefile, CI and the Docker image all install with `uv sync --locked`, so they get the same versions. After changing a dependency, run `uv lock` and commit both files; `uv lock --upgrade-package <name>` bumps one package.
 
 The other common tasks are wrapped in the `Makefile`:
 
@@ -353,9 +353,9 @@ chess-dashboard/
 │   ├── test_shell.py        # Shell + filter callback tests
 │   └── test_ui_smoke.py     # UI smoke harness: every page boots, renders, wires up
 ├── .env.example             # Every environment variable, commented
-├── requirements.txt         # Runtime dependencies
-├── requirements-dev.txt     # Dev dependencies (pytest, ruff, mypy)
-├── pyproject.toml           # Project metadata + tool configuration
+├── pyproject.toml           # Dependencies (runtime + the dev group) + tool configuration
+├── uv.lock                  # Locked versions of every dependency (uv sync installs from it)
+├── .python-version          # The one Python pin (3.11): uv, CI and the Docker image follow it
 ├── Makefile                 # Developer convenience targets
 ├── Dockerfile               # Production container (Python 3.11-slim + gunicorn)
 ├── docker-compose.yml       # Local Docker orchestration

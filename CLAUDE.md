@@ -120,8 +120,11 @@ tests pass:
 ## Build, test, run
 
 **Python 3.11 only** (`.python-version`, CI's version). The Makefile builds
-`.venv` with `uv venv` from that pin, so it works in any checkout or worktree;
-never build your own venv or call pip.
+`.venv` with `uv sync --locked` from `uv.lock` and that pin, so it works in any
+checkout or worktree; never build your own venv or call pip. Dependencies live in
+`pyproject.toml` (runtime + the `dev` dependency group): after editing them, run
+`uv lock` and commit `uv.lock` with it (the Makefile, CI and Docker all refuse a
+stale lock). There are no requirements files.
 
 ```bash
 scripts/check.sh   # every check, full tier (python, docker, ios): run before every push; equals CI
