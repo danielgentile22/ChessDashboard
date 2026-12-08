@@ -16,8 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # make syncs .venv from uv.lock with the Python in .python-version, as
-      # locally. The uv version matches the one the Dockerfile copies in.
+      # The Python pin in .python-version, read from the file (never restated here).
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+
+      # make syncs .venv from uv.lock with that Python, as locally. The uv version
+      # matches the one the Dockerfile copies in.
       - name: Set up uv
         uses: astral-sh/setup-uv@v10
         with:

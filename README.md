@@ -181,7 +181,7 @@ scripts/check.sh --part python          # one part (python, docker or ios); repe
 
 It ends with one PASS or FAIL line and exits non-zero on failure. A committed pre-push hook (`.githooks/pre-push`, turned on by `make install-dev` through `git config core.hooksPath .githooks`) runs the quick tier before every push.
 
-Dependencies live in `pyproject.toml` (runtime under `[project]`, dev tools in the `dev` dependency group) and are locked in `uv.lock`. The Makefile, CI and the Docker image all install with `uv sync --locked`, so they get the same versions. After changing a dependency, run `uv lock` and commit both files; `uv lock --upgrade-package <name>` bumps one package.
+Dependencies live in `pyproject.toml` (runtime under `[project]`, dev tools in the `dev` dependency group) and are locked in `uv.lock`. The Makefile, CI and the Docker image all install with `uv sync --locked`, so they get the same versions. After changing a dependency, run `uv lock` and commit both files; `uv lock --upgrade-package <name>` bumps one package. `tests/test_python_pin.py` keeps the Docker base image, CI and the `pyproject.toml` tool targets on the Python in `.python-version`.
 
 The other common tasks are wrapped in the `Makefile`:
 
@@ -350,6 +350,7 @@ chess-dashboard/
 │   ├── test_game_detail_coach.py  # Coach view on the game-detail page
 │   ├── test_lessons_coach.py  # Coach's Notes feed on the Lessons page
 │   ├── test_theme.py        # styles.THEME ↔ CSS token consistency
+│   ├── test_python_pin.py   # .python-version ↔ Dockerfile, CI and pyproject targets
 │   ├── test_shell.py        # Shell + filter callback tests
 │   └── test_ui_smoke.py     # UI smoke harness: every page boots, renders, wires up
 ├── .env.example             # Every environment variable, commented

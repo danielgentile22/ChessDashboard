@@ -1,5 +1,6 @@
 # -bookworm pins the Debian release (not just floating slim): keeps the build
-# reproducible and guarantees gosu stays in the default apt repo.
+# reproducible and guarantees gosu stays in the default apt repo. The Python
+# minor must match .python-version (tests/test_python_pin.py enforces it).
 FROM python:3.11-slim-bookworm
 WORKDIR /app
 # gosu lets the entrypoint chown the (root-owned) Fly volume as root, then drop

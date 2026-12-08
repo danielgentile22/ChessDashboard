@@ -124,7 +124,9 @@ tests pass:
 checkout or worktree; never build your own venv or call pip. Dependencies live in
 `pyproject.toml` (runtime + the `dev` dependency group): after editing them, run
 `uv lock` and commit `uv.lock` with it (the Makefile, CI and Docker all refuse a
-stale lock). There are no requirements files.
+stale lock). There are no requirements files. Bumping Python means editing
+`.python-version`, the Dockerfile base image and the `pyproject.toml` targets
+together (`tests/test_python_pin.py` fails until they agree).
 
 ```bash
 scripts/check.sh   # every check, full tier (python, docker, ios): run before every push; equals CI
