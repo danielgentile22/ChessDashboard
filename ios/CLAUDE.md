@@ -8,8 +8,9 @@ Official/Live lens, Sync, and every number come from the server; the phone
 renders them, caches the last responses, and links to the web for web-only
 surfaces (Reconciliation).
 
-SwiftUI, Swift 6 strict concurrency, iOS 18+, iPhone only (portrait and
-landscape). XcodeGen spec; the `.xcodeproj` and `ChessDashboard/Info.plist`
+SwiftUI, Swift 6 strict concurrency, iOS 18+, iPhone (portrait and
+landscape) and iPad (all four orientations, Split View and windows; the phone's
+layout, not yet designed for iPad). XcodeGen spec; the `.xcodeproj` and `ChessDashboard/Info.plist`
 are generated and gitignored.
 
 ## Layout

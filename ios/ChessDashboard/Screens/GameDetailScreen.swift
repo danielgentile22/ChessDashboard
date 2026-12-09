@@ -10,6 +10,9 @@ struct GameDetailScreen: View {
 	@Environment(AppEnvironment.self) private var env
 	@Environment(\.openURL) private var openURL
 	@State private var model: GameDetailModel
+	/// The scroll view's visible height, so the board leaves room for its
+	/// move buttons on a short screen (landscape, an iPad window).
+	@State private var visibleHeight: CGFloat = .infinity
 
 	init(gameID: String, context: ScreenContext) {
 		_model = State(initialValue: GameDetailModel(gameID: gameID, context: context))
@@ -23,7 +26,7 @@ struct GameDetailScreen: View {
 						header(payload)
 						if payload.forfeit { ForfeitBanner() }
 						criticalMoment(payload.engine) { jump(to: $0, scroll: scroll) }
-						BoardCard(model: model).id(boardAnchor)
+						BoardCard(model: model, maxBoardSide: max(visibleHeight - 160, 320)).id(boardAnchor)
 						EngineCard(engine: payload.engine, currentPly: model.mainlinePly) { jump(to: $0, scroll: scroll) }
 						LessonsCard(lessons: payload.lessons, tags: payload.tags)
 						RowsCard(title: "Game", rows: model.metadataRows)
@@ -40,6 +43,7 @@ struct GameDetailScreen: View {
 					}
 					.padding()
 				}
+				.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
 			}
 		}
 		.background(Theme.bg.color)
@@ -115,6 +119,9 @@ struct GameDetailScreen: View {
 
 private struct BoardCard: View {
 	let model: GameDetailModel
+	/// The board's largest side: the full width unless the screen is too
+	/// short to show the board and its move buttons together.
+	let maxBoardSide: CGFloat
 
 	var body: some View {
 		Card {
@@ -146,6 +153,8 @@ private struct BoardCard: View {
 		if let diagram = model.diagram {
 			ChessBoardView(diagram: diagram, onForward: model.forward, onBack: model.back)
 				.animation(.snappy(duration: 0.15), value: diagram)
+				.frame(maxWidth: maxBoardSide)
+				.frame(maxWidth: .infinity)
 		}
 		HStack {
 			Text(tree.label(model.cursor)).font(.headline.monospacedDigit())

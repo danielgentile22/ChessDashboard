@@ -47,7 +47,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.danielgentile.chessdashboard
         PRODUCT_NAME: ChessDashboard
-        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone and iPad. The iPad runs the phone's layout for now.
+        TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         # Rendered from icon.svg at the repo root.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -62,6 +63,12 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # The iPad takes all four, which also lets it share the screen (Split View, windows).
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIUserInterfaceStyle: Dark
