@@ -1,7 +1,7 @@
 # iOS app (`ios/`)
 
 ## Purpose
-The native iPhone client (ADR 0008). A client of the deployed server's
+The native iPhone and iPad client (ADR 0008). A client of the deployed server's
 `/api/v1/` JSON API and nothing else: it never talks to Lichess, USCF, or
 Anthropic, never computes a stat, and holds no source of truth. Filters, the
 Official/Live lens, Sync, and every number come from the server; the phone
@@ -71,8 +71,8 @@ Inside `ChessDashboardKit/Sources/ChessDashboardKit/`:
   sign-out resets the shared `meta` and the Sync toast, and an answer that lands after its
   session ended is dropped (`ScreenContext.isCurrent`), never shown or cached.
 - **Ratings render through `RatingFormat`**; Tags through `TagChip`/`TagDisplay`
-  so mine and engine always look different. Glossary words verbatim in UI copy
-  (Game, Series, Rated Event, Lesson, Tag, Official/Live Rating, Sync).
+  so mine and engine always look different. UI copy uses `../GLOSSARY.md`
+  words verbatim.
 - **401 or expiry routes to sign-in** through `SessionGuard` and
   `SessionStore.sessionEnded(token:)`, never per screen. A 401 ends only the
   session whose token made the request.
@@ -87,7 +87,7 @@ generator would add a build plugin, two runtime packages, and its own client
 types, and its generated names (`Components.Schemas.X`, `Operations.Y.Output`)
 would leak into every screen.
 
-## Adding a screen (#117-#120)
+## Adding a screen
 
 One screen = one view model in the kit + one view in the app.
 
@@ -158,8 +158,5 @@ picks which). It drives the Debug-only launch arguments in
 to tap around from there. Never write your own launch patch: add a case.
 
 Signing and TestFlight: `make ios-testflight` (see the README's iOS section).
-CI runs `scripts/check.sh --part ios` (`.github/workflows/ios.yml`) on the
-self-hosted Mac Studio runner, the same machine and Xcode as local work, on
-pushes to main that touch `ios/**`, `openapi/**`, `payloads/**` or `api/**`
-(never on pull requests: the repo is public). Run the iOS part locally before
-pushing rather than debugging through CI.
+CI runs the same iOS part on the same Mac (when, in the root `CLAUDE.md`), so run
+it locally before pushing rather than debugging through CI.

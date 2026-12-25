@@ -5,23 +5,22 @@ Studies (source of truth); the app Syncs them into a Pandas DataFrame and render
 stats, trends, and lessons with **Plotly Dash** (multi-page). USCF ratings data
 *enriches* the Games but is never required.
 
-**Read these first, in order:**
-1. `GLOSSARY.md`: the domain glossary (Game, Study, Sync, Series vs Rated Event,
-   Official vs Live Rating, Forfeit, Reconciliation, Lesson, Tag…). Use these
-   exact words; they have precise, non-interchangeable meanings.
-2. `docs/decisions/000{1..8}-*.md`: the eight load-bearing decisions (below).
-3. `README.md`: exhaustive feature tour, CLI flags, env vars, deployment.
+**Where to look, when the task needs it:**
+- `GLOSSARY.md`: read before naming anything or writing UI copy (Game, Study,
+  Sync, Series vs Rated Event, Official vs Live Rating, Forfeit, Reconciliation,
+  Lesson, Tag…). Use these exact words; they are not interchangeable.
+- `docs/decisions/000{1..8}-*.md`: the eight load-bearing decisions, summarized
+  below. Read the full record before changing what one covers.
+- `README.md`: CLI flags, env vars, deployment. `docs/features.md`: the feature tour.
 
-## Intent Layer
+## Subdirectory rules
 
-**Before modifying code in a subdirectory, read its `CLAUDE.md` first.**
+Before modifying code in a subdirectory, read its `CLAUDE.md` first:
 
 - **Pages (UI)**: `pages/CLAUDE.md` (the 10 Dash page modules and the
   filter/callback conventions every page follows).
 - **iOS app**: `ios/CLAUDE.md` (the SwiftUI client of the JSON API, its
-  ChessDashboardKit package, codegen, and the add-a-screen recipe).
-
-Root-level modules (this directory) are mapped in `docs/module-map.md`.
+  ChessDashboardKit package, codegen, builds and tests, and the add-a-screen recipe).
 
 ## Global invariants
 
@@ -59,10 +58,11 @@ tests pass:
   OTB time-trouble can't be auto-detected (no clock data). The manual
   `#time-trouble` Tag stays the only signal.
 - **No database; one module-level store, one worker** (ADR 0006). `data.py` holds
-  the Synced data at module scope. Since ADR 0005 it is a registry of per-user stores,
+  the Synced data at module scope, as a registry of per-user stores (ADR 0005),
   resolving to a single default store in single-user/ungated mode, so accessors
-  keep their no-argument signatures. All callbacks read via `data.get_df()` and
-  **never mutate** the result (`apply_filters` copies before filtering).
+  keep their no-argument signatures. Every reader gets data through `data.get_df()`
+  (pages through `filters.get_filtered()`) and **never mutates** the result: copy
+  before assigning columns (`apply_filters` copies before filtering).
   `refresh()` swaps the store atomically: readers see the old or new dataset,
   never a mix. The store is worker memory, so the app runs exactly one Gunicorn
   worker on one machine; never raise `workers` above 1 or the Sync swap and the
@@ -118,7 +118,7 @@ scripts/check.sh   # every check, full tier (python, docker, ios): run before ev
 scripts/check.sh --fast            # quick tier: ruff + mypy + pytest without coverage
 scripts/check.sh --part python     # one part: python | docker | ios (repeatable)
 make check         # same as scripts/check.sh
-make deploy        # the only way to deploy: clean tree at origin/main, full check, image labeled by commit
+make deploy        # the only way to deploy: clean tree at origin/main, full python + docker check, image labeled by commit
 make install-dev   # venv + runtime + dev deps (pytest, ruff, mypy)
 make test          # pytest with coverage  (1000+ tests; keep them green)
 make lint          # ruff check, read-only (`make fix` auto-fixes)
@@ -133,16 +133,16 @@ rebundle `openapi/v1.json` (a test fails if it's stale). Contract tests
 response and compare it with `openapi/fixtures/*.json`, failing on any drift.
 After a deliberate payload change, re-record with
 `RECORD_FIXTURES=1 .venv/bin/pytest tests/test_api_*.py` and commit the fixtures.
-
-iOS: `make kit-test` (package tests on the Mac), `make ios-test` (simulator, via the shared stage; `IOS_SIM=<label>` for your own copy),
-`make ios-build`, `make ios-codegen` after a spec or `styles.THEME` change.
+After a spec or `styles.THEME` change, also run `make ios-codegen`; the other iOS
+commands are in `ios/CLAUDE.md`.
 
 `.env` holds the Lichess token and USCF member ID for local runs.
 
 CI: **`scripts/check.sh` equals CI.** `ci.yml` runs `--part python` and
 `--part docker` on GitHub's Ubuntu runners; `ios.yml` runs `--part ios` on the
-self-hosted Mac Studio runner, only on pushes to main touching `ios/**`,
-`openapi/**`, `payloads/**` or `api/**`, and on manual runs (never on pull
+self-hosted Mac Studio runner (the same machine and Xcode as local work), only on
+pushes to main touching `ios/**`, `openapi/**`, `payloads/**`, `api/**`,
+`scripts/check.sh` or `ios.yml` itself, and on manual runs (never on pull
 requests: the repo is public).
 
 **Pre-push hook:** `.githooks/pre-push` runs `scripts/check.sh --fast` (turned on
@@ -152,9 +152,9 @@ by `make install-dev`). Never bypass it with `--no-verify`; fix what it reports.
 
 - Ratings display as **whole numbers** in the UI (Live series keeps decimals
   internally). Daniel asked for this explicitly.
-- **Never `git add -A` in this repo**: large caches (`uscf_cache.json`,
-  `games.pgn`, `.coverage`) and the venv live here. Stage files by name.
-- Adding a stat? Put the pure function in `pgn_stats_core.py` (or `uscf_core.py`),
-  unit-test it there, then wire it into a page callback. Don't compute in the page.
+- Stage files by name; never `git add -A` in this repo.
+- Adding a stat? Put the pure function in `pgn_stats_core.py` (or `uscf_core.py`,
+  or `analysis_trends.py` for error-profile aggregates), unit-test it there, then
+  wire it into a page callback. Pages and API routes never compute inline.
 - `payloads/` is also a pure home (ADR 0008): it assembles a screen's response
-  from the cores' results, framework-agnostic, and API routes never compute inline.
+  from the cores' results, framework-agnostic.
